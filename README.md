@@ -1,6 +1,6 @@
 # simnwb
 
-[![tests](https://github.com/YOUR-USERNAME/simnwb/actions/workflows/tests.yml/badge.svg)](https://github.com/YOUR-USERNAME/simnwb/actions/workflows/tests.yml)
+[![tests](https://github.com/MrunmayeeWankhede/simnwb/actions/workflows/tests.yml/badge.svg)](https://github.com/MrunmayeeWankhede/simnwb/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/simnwb.svg)](https://pypi.org/project/simnwb/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 

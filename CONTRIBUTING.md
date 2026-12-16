@@ -6,7 +6,7 @@ improvements to the calcium model are all welcome.
 ## Development setup
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/simnwb.git
+git clone https://github.com/MrunmayeeWankhede/simnwb.git
 cd simnwb
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"

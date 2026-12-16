@@ -9,8 +9,7 @@ description = "Export simulated neural data (spikes, voltages, synthetic calcium
 readme = "README.md"
 license = "BSD-3-Clause"
 requires-python = ">=3.10"
-# TODO: replace with your own name before the first release
-authors = [{ name = "Firstname Lastname" }]
+authors = [{ name = "Mrunmayee Wankhede" }]
 keywords = ["neuroscience", "NWB", "simulation", "ground truth", "calcium imaging", "brian2"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -26,9 +25,9 @@ classifiers = [
 dependencies = ["numpy>=1.24", "pynwb>=2.8"]
 
 [project.urls]
-Homepage = "https://github.com/YOUR-USERNAME/simnwb"
-Issues = "https://github.com/YOUR-USERNAME/simnwb/issues"
-Changelog = "https://github.com/YOUR-USERNAME/simnwb/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/MrunmayeeWankhede/simnwb"
+Issues = "https://github.com/MrunmayeeWankhede/simnwb/issues"
+Changelog = "https://github.com/MrunmayeeWankhede/simnwb/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 brian2 = ["brian2>=2.6"]
