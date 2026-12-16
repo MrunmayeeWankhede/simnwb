@@ -5,6 +5,14 @@ type: software
 version: 0.1.0
 date-released: 2026-12-16
 license: BSD-3-Clause
+doi: 10.5281/zenodo.25307011
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25307011
+    description: "Concept DOI: all versions, resolves to the latest"
+  - type: doi
+    value: 10.5281/zenodo.25307012
+    description: "Version DOI for v0.1.0"
 repository-code: "https://github.com/MrunmayeeWankhede/simnwb"
 authors:
   - given-names: "Mrunmayee"

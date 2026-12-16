@@ -3,6 +3,7 @@
 [![tests](https://github.com/MrunmayeeWankhede/simnwb/actions/workflows/tests.yml/badge.svg)](https://github.com/MrunmayeeWankhede/simnwb/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/simnwb.svg)](https://pypi.org/project/simnwb/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25307011.svg)](https://doi.org/10.5281/zenodo.25307011)
 
 **Export simulated neural data to NWB, so the analysis code you use on real recordings works on your model unchanged, and so analysis methods can be benchmarked against known ground truth.**
 
@@ -80,7 +81,7 @@ Open question for the community: DANDI requires a biological subject (species, a
 
 ## Citing
 
-If simnwb helps your work, please cite it; see [CITATION.cff](CITATION.cff).
+If simnwb helps your work, please cite it via its Zenodo DOI, [10.5281/zenodo.25307011](https://doi.org/10.5281/zenodo.25307011) (always the latest version; each release also has its own version DOI on Zenodo). See also [CITATION.cff](CITATION.cff).
 
 ## License
 
