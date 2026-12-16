@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simnwb"
+version = "0.1.0"
+description = "Export simulated neural data (spikes, voltages, synthetic calcium, ground-truth connectivity) to NWB"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.10"
+# TODO: replace with your own name before the first release
+authors = [{ name = "Firstname Lastname" }]
+keywords = ["neuroscience", "NWB", "simulation", "ground truth", "calcium imaging", "brian2"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = ["numpy>=1.24", "pynwb>=2.8"]
+
+[project.urls]
+Homepage = "https://github.com/YOUR-USERNAME/simnwb"
+Issues = "https://github.com/YOUR-USERNAME/simnwb/issues"
+Changelog = "https://github.com/YOUR-USERNAME/simnwb/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+brian2 = ["brian2>=2.6"]
+dev = ["pytest", "nwbinspector", "brian2>=2.6", "build", "twine"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

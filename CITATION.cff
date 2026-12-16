@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use simnwb, please cite it as below."
+title: "simnwb: export simulated neural data to NWB with ground truth"
+type: software
+version: 0.1.0
+date-released: 2026-12-16
+license: BSD-3-Clause
+# TODO: replace with your own name(s) and ORCID before the first release
+authors:
+  - given-names: "Firstname"
+    family-names: "Lastname"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+keywords:
+  - neuroscience
+  - NWB
+  - simulation
+  - ground truth
+  - calcium imaging
