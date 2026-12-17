@@ -22,7 +22,11 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run tests
         run: python -m pytest -v
-      - name: Run example
+      - name: Run Brian2 example
         run: python examples/brian2_ei_network.py example.nwb
-      - name: Inspect example file
-        run: python tools/check_nwb.py example.nwb
+      - name: Run NEST example
+        if: runner.os != 'Windows'  # no NEST wheels for Windows
+        run: python examples/nest_brunel_network.py nest_example.nwb
+      - name: Inspect example files
+        shell: bash
+        run: python tools/check_nwb.py *.nwb

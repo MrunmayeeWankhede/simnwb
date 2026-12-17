@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- NEST adapter (`simnwb.adapters.nest.from_nest`) for NEST 3.x: spikes and
+  multimeter recordings routed to populations by node ID, SI unit conversion,
+  per-population neuron model and parameters, and ground-truth connectivity
+  via `nest.GetConnections` with weight units chosen by the postsynaptic model.
+- `nest` optional extra and a Brunel balanced-network example.
+- README overview figure and Zenodo DOI.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

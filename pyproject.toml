@@ -10,7 +10,7 @@ readme = "README.md"
 license = "BSD-3-Clause"
 requires-python = ">=3.10"
 authors = [{ name = "Mrunmayee Wankhede" }]
-keywords = ["neuroscience", "NWB", "simulation", "ground truth", "calcium imaging", "brian2"]
+keywords = ["neuroscience", "NWB", "simulation", "ground truth", "calcium imaging", "brian2", "nest"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -32,7 +32,9 @@ Changelog = "https://github.com/MrunmayeeWankhede/simnwb/blob/main/CHANGELOG.md"
 [project.optional-dependencies]
 # Brian2 releases that support Python < 3.12 (<= 2.9) break on NumPy >= 2.4
 brian2 = ["brian2>=2.6", "numpy<2.4; python_version < '3.12'"]
-dev = ["simnwb[brian2]", "pytest", "nwbinspector", "build", "twine"]
+# NEST ships pip wheels for Linux and macOS only
+nest = ["nest-simulator>=3.0; sys_platform != 'win32'"]
+dev = ["simnwb[brian2,nest]", "pytest", "nwbinspector", "build", "twine"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

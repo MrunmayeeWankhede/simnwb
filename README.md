@@ -29,6 +29,7 @@ Files open in any NWB reader, and `simnwb.read_nwb()` round-trips them back into
 ```bash
 pip install simnwb            # core
 pip install "simnwb[brian2]"  # with the Brian2 adapter
+pip install "simnwb[nest]"    # with the NEST adapter (Linux and macOS)
 ```
 
 For development: `pip install -e ".[dev]"`, then `pytest`. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -64,16 +65,28 @@ rec = from_brian2(groups={"exc": E, "inh": I},
 
 The adapter captures population sizes, neuron equations, threshold and reset code, refractoriness, the integration method, spikes, state variables (converted to SI), synaptic connectivity with weights and delays, `dt`, duration and the Brian2 version. For a full example, see [examples/brian2_ei_network.py](examples/brian2_ei_network.py). It simulates a 500-neuron E/I network, exports it, then analyses the file with plain `pynwb` only (≈8 Hz excitatory / 11 Hz inhibitory firing; synthetic dF/F correlates with ground-truth spikes at r ≈ 0.96).
 
+## NEST
+
+```python
+from simnwb.adapters.nest import from_nest
+
+rec = from_nest(populations={"exc": E, "inh": I},
+                spike_recorders=sr,          # one recorder, or a list
+                multimeters=mm)              # may span several populations
+```
+
+The adapter routes recorder and multimeter events to the right population by node ID. It converts NEST's units (ms, mV, pA, nS, pF) to SI, and stores each population's neuron model and its uniform parameters (`tau_m`, `C_m`, `V_th`, ...); parameters that vary across neurons are listed by name. It collects ground-truth connectivity between every pair of populations with `nest.GetConnections`; pass `connections=None` to skip that for very large networks, or `{name: (pre, post)}` to choose pairs. Weight units follow the postsynaptic model: amperes for `*_psc_*`, siemens for `*_cond_*`, volts for `*_psc_delta`. Tested with NEST 3.10. For a full example, see [examples/nest_brunel_network.py](examples/nest_brunel_network.py), a Brunel-style balanced network firing irregularly at ≈5–6 Hz.
+
 ## Synthetic calcium model
 
 For each neuron, `c(t) = Σ h(t − tₛ)` is a double-exponential kernel normalised to a peak of 1 per spike. It goes through a Hill saturation, `dF/F = dff_max · cⁿ / (cⁿ + Kⁿ)`, with `K` chosen so that one isolated spike gives `dff_per_ap`. The model then adds a lognormal per-ROI baseline `F0` and Gaussian noise. The kernel is evaluated exactly at frame times, so sub-frame spike timing is kept. Presets: `GCaMP6s`, `GCaMP6f`, `jGCaMP7f`, `jGCaMP8m`. **The preset values are rough orders of magnitude for benchmarking, not calibrated sensor models**. Override any of them with a keyword argument.
 
 ## Status and roadmap
 
-v0.1 covers the core writer and reader, the Brian2 adapter and the calcium model, tested by round-trip and `nwbinspector` checks.
+v0.1 covers the core writer and reader, the Brian2 adapter and the calcium model, tested by round-trip and `nwbinspector` checks. The NEST adapter is on `main` and will ship in the next release.
 
 Next steps:
-- [ ] NEST adapter (spike recorders, multimeters, `GetConnections`)
+- [x] NEST adapter (spike recorders, multimeters, `GetConnections`)
 - [ ] NEURON / NetPyNE and Jaxley adapters
 - [ ] Synthetic extracellular recordings (e.g. via MEArec) → `ecephys` with ground-truth units, for spike-sorting benchmarks
 - [ ] Stimulus and trial structure (`intervals/trials`), so trial-based analysis code works too
