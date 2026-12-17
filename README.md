@@ -7,6 +7,10 @@
 
 **Export simulated neural data to NWB, so the analysis code you use on real recordings works on your model unchanged, and so analysis methods can be benchmarked against known ground truth.**
 
+![simnwb output from a Brian2 network of 500 LIF neurons: a spike raster of excitatory and inhibitory neurons, synthetic jGCaMP8m calcium traces with the true spike times marked under each trace, and one neuron's membrane potential crossing threshold. Each panel is labelled with where it is stored in the NWB file.](https://raw.githubusercontent.com/MrunmayeeWankhede/simnwb/main/docs/simnwb.png)
+
+<sub>A Brian2 network exported with simnwb. Synthetic data: every calcium bump comes from a known spike (white ticks).</sub>
+
 Recorded data in neuroscience has a standard format, [NWB](https://www.nwb.org). Simulator output (Brian2, NEST, NEURON, Jaxley, ...) doesn't. simnwb closes that gap:
 
 | What the simulation produced | Where it goes in NWB | Who can read it |
