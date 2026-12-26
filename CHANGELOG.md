@@ -13,6 +13,19 @@ All notable changes to this project are documented here. The format follows
   via `nest.GetConnections` with weight units chosen by the postsynaptic model.
 - `nest` optional extra and a Brunel balanced-network example.
 - README overview figure and Zenodo DOI.
+- README section on related work (ndx-simulation-output, SONATA).
+- Tests that exported files open in pynapple and SpikeInterface.
+- `add_spikes` warns when spike times are negative, NaN or after the end of the
+  simulation.
+
+### Changed
+- Population names may now contain `_`, e.g. `L23_exc`. simnwb 0.1.0 cannot read
+  files that use such names; other NWB tools can.
+
+### Fixed
+- `add_calcium` reused the record's seed for every population, so populations of
+  the same size got identical noise and baselines. Each population now has its
+  own seed. Synthetic traces for a given `seed` therefore differ from 0.1.0.
 
 ## [0.1.0] - 2026-12-16
 

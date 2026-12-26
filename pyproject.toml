@@ -34,7 +34,8 @@ Changelog = "https://github.com/MrunmayeeWankhede/simnwb/blob/main/CHANGELOG.md"
 brian2 = ["brian2>=2.6", "numpy<2.4; python_version < '3.12'"]
 # NEST ships pip wheels for Linux and macOS only
 nest = ["nest-simulator>=3.0; sys_platform != 'win32'"]
-dev = ["simnwb[brian2,nest]", "pytest", "nwbinspector", "build", "twine"]
+dev = ["simnwb[brian2,nest]", "pytest", "nwbinspector", "pynapple",
+       "spikeinterface; python_version >= '3.11'", "build", "twine"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
