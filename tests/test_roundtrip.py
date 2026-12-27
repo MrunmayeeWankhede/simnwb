@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 from pynwb import NWBHDF5IO
@@ -110,7 +112,74 @@ def test_validation_errors():
     with pytest.raises(ValueError):
         rec.add_spikes("exc", [5], [0.1])
     with pytest.raises(ValueError):
-        rec.add_population("bad_name", 3)
+        rec.add_population("exc", 3)
+
+
+def test_calcium_noise_is_independent_between_populations():
+    rec = SimulationRecord(duration=20.0, seed=0)
+    for pop in ("exc", "inh"):
+        rec.add_population(pop, 20)  # no spikes, so dF/F is pure noise
+    exc, inh = rec.add_calcium("exc"), rec.add_calcium("inh")
+    corr = np.corrcoef(exc.dff.T, inh.dff.T)[:20, 20:]
+    assert np.abs(np.diag(corr)).max() < 0.25  # was 1.0 when both reused the record's seed
+    assert not np.allclose(exc.params["F0"], inh.params["F0"])
+
+
+def test_calcium_noise_is_reproducible():
+    a, b = make_record(seed=3).calcium["exc"], make_record(seed=3).calcium["exc"]
+    np.testing.assert_array_equal(a.dff, b.dff)
+    assert not np.array_equal(a.dff, make_record(seed=4).calcium["exc"].dff)
+
+    # the seed stored in the file is enough to regenerate the traces
+    trains = make_record(seed=3).spike_trains("exc")
+    _, _, dff, _ = simulate_calcium(trains, 2.0, frame_rate=20.0, indicator="GCaMP6f",
+                                    seed=a.params["seed"])
+    np.testing.assert_allclose(dff, a.dff)
+
+
+def test_underscore_in_population_names(tmp_path):
+    rec = SimulationRecord(duration=1.0, dt=1e-4, seed=0)
+    rec.add_population("L23_exc", 3)
+    rec.add_population("L23", 2)
+    rec.add_spikes("L23_exc", [0, 2], [0.1, 0.2])
+    t = np.arange(10) * 1e-3
+    rec.add_state("L23_exc", "V_m", t, np.zeros((10, 1)), unit="volts")
+    rec.add_state("L23", "V_m", t, np.ones((10, 1)), unit="volts")
+    rec.add_connectivity("L23_exc_to_L23", "L23_exc", "L23", [0, 1], [1, 0])
+    rec.add_calcium("L23_exc")
+    back = read_nwb(write_nwb(rec, tmp_path / "names.nwb"))
+    assert list(back.populations) == ["L23_exc", "L23"]
+    np.testing.assert_allclose(back.spike_trains("L23_exc")[2], [0.2])
+    assert back.get_state("L23_exc", "V_m").data.max() == 0
+    assert back.get_state("L23", "V_m").data.min() == 1
+    assert (back.connectivity[0].pre, back.connectivity[0].post) == ("L23_exc", "L23")
+    assert back.calcium["L23_exc"].dff.shape == (30, 3)
+
+
+def test_ambiguous_state_names_rejected():
+    """'a_b' + 'c' and 'a' + 'b_c' would both be stored as 'a_b_c'."""
+    rec = SimulationRecord(duration=1.0)
+    rec.add_population("a_b", 1)
+    rec.add_population("a", 1)
+    rec.add_state("a_b", "c", [0.0], [[1.0]])
+    with pytest.raises(ValueError, match="a_b_c"):
+        rec.add_state("a", "b_c", [0.0], [[2.0]])
+
+
+@pytest.mark.parametrize("times", [[-5.0, 0.5], [0.5, 99.0], [0.5, np.nan]])
+def test_impossible_spike_times_warn(times):
+    rec = SimulationRecord(duration=1.0)
+    rec.add_population("exc", 1)
+    with pytest.warns(UserWarning, match="1 spike time.*'exc'"):
+        rec.add_spikes("exc", [0, 0], times)
+
+
+def test_valid_spike_times_do_not_warn():
+    rec = SimulationRecord(duration=1.0)
+    rec.add_population("exc", 1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        rec.add_spikes("exc", [0, 0], [0.0, 1.0])
 
 
 def test_minimal_record(tmp_path):

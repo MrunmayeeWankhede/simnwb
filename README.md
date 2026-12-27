@@ -7,9 +7,9 @@
 
 **Export simulated neural data to NWB, so the analysis code you use on real recordings works on your model unchanged, and so analysis methods can be benchmarked against known ground truth.**
 
-![simnwb output from a Brian2 network of 500 LIF neurons: a spike raster of excitatory and inhibitory neurons, synthetic jGCaMP8m calcium traces with the true spike times marked under each trace, and one neuron's membrane potential crossing threshold. Each panel is labelled with where it is stored in the NWB file.](https://raw.githubusercontent.com/MrunmayeeWankhede/simnwb/main/docs/simnwb.png)
+![simnwb output from a Brian2 network of 500 LIF neurons: a spike raster of excitatory and inhibitory neurons, synthetic jGCaMP8m calcium traces with the true spike times marked under each trace, and one neuron's membrane potential, with a vertical line drawn at each spike. Each panel is labelled with where it is stored in the NWB file.](https://raw.githubusercontent.com/MrunmayeeWankhede/simnwb/main/docs/simnwb.png)
 
-<sub>A Brian2 network exported with simnwb. Synthetic data: every calcium bump comes from a known spike (white ticks).</sub>
+<sub>A Brian2 network exported with simnwb. Synthetic data: every calcium bump comes from a known spike (white ticks). In the membrane potential panel, spikes are drawn up to −42 mV so they are easy to see; the model neurons reset at threshold, so the values stored in the file stay below that.</sub>
 
 Recorded data in neuroscience has a standard format, [NWB](https://www.nwb.org). Simulator output (Brian2, NEST, NEURON, Jaxley, ...) doesn't. simnwb closes that gap:
 
@@ -17,7 +17,7 @@ Recorded data in neuroscience has a standard format, [NWB](https://www.nwb.org).
 |---|---|---|
 | Spike times per neuron | `units` (+ `population`, `neuron_id` columns, `resolution = dt`) | pynapple, SpikeInterface, any NWB tool |
 | Recorded state variables (V<sub>m</sub>, currents, ...) | `acquisition/<pop>_<var>` `TimeSeries`, SI units | any NWB tool |
-| **Synthetic calcium imaging** (forward model from spikes) | `processing/ophys` `Fluorescence` + `DfOverF` | ophys pipelines, CaImAn/suite2p-style analysis |
+| **Synthetic calcium imaging** (forward model from spikes) | `processing/ophys` `Fluorescence` + `DfOverF` | tools that start from ROI traces, e.g. spike inference (CASCADE, OASIS). There is no raw movie, so motion correction and ROI detection don't apply |
 | **Ground-truth link** from each ROI to its spikes | `unit_index` column on each ROI | benchmarking spike inference |
 | **Ground-truth connectivity** (pre, post, weight, delay) | `processing/simulation/connectivity_<name>` | benchmarking connectivity inference |
 | Model parameters, equations, simulator + version, seed | `processing/simulation/model_parameters`, `general/data_collection` | reproducibility |
@@ -29,7 +29,12 @@ Files open in any NWB reader, and `simnwb.read_nwb()` round-trips them back into
 ```bash
 pip install simnwb            # core
 pip install "simnwb[brian2]"  # with the Brian2 adapter
-pip install "simnwb[nest]"    # with the NEST adapter (Linux and macOS)
+```
+
+The NEST adapter (Linux and macOS) is not on PyPI yet. Until the next release, install it from GitHub:
+
+```bash
+pip install "simnwb[nest] @ git+https://github.com/MrunmayeeWankhede/simnwb"
 ```
 
 For development: `pip install -e ".[dev]"`, then `pytest`. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -81,6 +86,15 @@ The adapter routes recorder and multimeter events to the right population by nod
 
 For each neuron, `c(t) = Σ h(t − tₛ)` is a double-exponential kernel normalised to a peak of 1 per spike. It goes through a Hill saturation, `dF/F = dff_max · cⁿ / (cⁿ + Kⁿ)`, with `K` chosen so that one isolated spike gives `dff_per_ap`. The model then adds a lognormal per-ROI baseline `F0` and Gaussian noise. The kernel is evaluated exactly at frame times, so sub-frame spike timing is kept. Presets: `GCaMP6s`, `GCaMP6f`, `jGCaMP7f`, `jGCaMP8m`. **The preset values are rough orders of magnitude for benchmarking, not calibrated sensor models**. Override any of them with a keyword argument.
 
+Baselines and noise are reproducible: each population gets its own seed, derived from the record's `seed` and the population name, so noise is independent between populations.
+
+## Related work
+
+- [ndx-simulation-output](https://github.com/catalystneuro/ndx-simulation-output) is an NWB extension for large-scale simulations. It stores continuous data, such as membrane potential, from many compartments of many cells, and converts to and from SONATA. Use it for multi-compartment recordings.
+- [SONATA](https://github.com/AllenInstitute/sonata) is a format for describing network models, configuring simulations and storing their output. Use it to share a model between simulators.
+
+simnwb covers a different need: it writes standard NWB types that analysis tools read without an extension, and adds synthetic calcium imaging linked to the true spikes and connectivity.
+
 ## Status and roadmap
 
 v0.1 covers the core writer and reader, the Brian2 adapter and the calcium model, tested by round-trip and `nwbinspector` checks. The NEST adapter is on `main` and will ship in the next release.
@@ -92,7 +106,7 @@ Next steps:
 - [ ] Stimulus and trial structure (`intervals/trials`), so trial-based analysis code works too
 - [ ] Neuropil contamination, motion and photobleaching in the calcium model, and calibrated indicator presets
 - [ ] Chunked / lazy writing for large networks (`H5DataIO` compression, iterative writes)
-- [ ] An NWB extension (ndx-simulation) to replace the generic `simulation` tables, proposed to the NWB community
+- [ ] A typed replacement for the generic `simulation` tables, building on ndx-simulation-output where it fits, proposed to the NWB community
 
 Open question for the community: DANDI requires a biological subject (species, age, sex). In-silico data has none. For now we describe the *modelled* animal, and `sex` is set to `"U"`.
 

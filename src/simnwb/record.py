@@ -6,6 +6,8 @@ numpy arrays, so adapters for any simulator only need to fill this in.
 
 from __future__ import annotations
 
+import warnings
+import zlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -106,9 +108,6 @@ class SimulationRecord:
                        description: str = "", params: dict | None = None) -> Population:
         if name in self.populations:
             raise ValueError(f"population {name!r} already exists")
-        if "_" in name:
-            # we use "_" to build series names; keep round-tripping unambiguous
-            raise ValueError("population names may not contain '_'")
         pop = Population(name, int(size), cell_type, description)
         self.populations[name] = pop
         for k, v in (params or {}).items():
@@ -132,6 +131,13 @@ class SimulationRecord:
             raise ValueError("neuron_ids and times must have the same shape")
         if ids.size and (ids.min() < 0 or ids.max() >= self.populations[population].size):
             raise ValueError("neuron id out of range for population")
+        outside = ~(t >= 0)  # negative or NaN
+        if self.duration is not None:
+            outside |= t > self.duration * (1 + 1e-9)
+        if outside.any():
+            end = "" if self.duration is None else f" to {self.duration:g} s"
+            warnings.warn(f"{int(outside.sum())} spike time(s) in population {population!r} are outside the "
+                          f"simulation (0 s{end}); times must be in seconds", stacklevel=2)
         if population in self.spikes:
             old = self.spikes[population]
             ids = np.concatenate([old.neuron_ids, ids])
@@ -154,7 +160,7 @@ class SimulationRecord:
             raise ValueError("len(neuron_ids) must equal data.shape[1]")
         tr = StateTrace(population, variable, times, data, neuron_ids, unit)
         if any(s.name == tr.name for s in self.states):
-            raise ValueError(f"state {tr.name!r} already recorded")
+            raise ValueError(f"a state series named {tr.name!r} already exists")
         self.states.append(tr)
         return tr
 
@@ -172,7 +178,13 @@ class SimulationRecord:
 
     def add_calcium(self, population: str, indicator: str = "GCaMP6s", frame_rate: float = 30.0,
                     neuron_ids=None, seed: int | None = None, **overrides) -> CalciumImaging:
-        """Synthesise calcium imaging for ``population`` from its spikes."""
+        """Synthesise calcium imaging for ``population`` from its spikes.
+
+        Without ``seed``, each population gets its own seed, derived from the
+        record's seed and the population name, so noise is reproducible but
+        independent between populations. If you pass ``seed`` yourself, use a
+        different one for each population.
+        """
         from .calcium import simulate_calcium
 
         self._require_pop(population)
@@ -185,10 +197,16 @@ class SimulationRecord:
         trains = [sp.times[sp.neuron_ids == i] for i in neuron_ids]
         times, F, dff, params = simulate_calcium(
             trains, self.duration, frame_rate=frame_rate, indicator=indicator,
-            seed=self.seed if seed is None else seed, **overrides)
+            seed=self._calcium_seed(population) if seed is None else seed, **overrides)
         ca = CalciumImaging(population, neuron_ids, times, F, dff, indicator, frame_rate, params)
         self.calcium[population] = ca
         return ca
+
+    def _calcium_seed(self, population: str) -> int | None:
+        if self.seed is None:
+            return None
+        entropy = [int(self.seed), zlib.crc32(population.encode())]
+        return int(np.random.SeedSequence(entropy).generate_state(1)[0])
 
     # ---- access -------------------------------------------------------
     def spike_trains(self, population: str) -> list[np.ndarray]:
